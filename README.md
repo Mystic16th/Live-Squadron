@@ -1,2 +1,115 @@
 # Live-Squadron
 A persistent F-16 squadron for Falcon BMS 
+# Live Σquadron
+
+**A persistent F-16 squadron for Falcon BMS 4.38.**
+
+Every flight is recorded by itself, and every aircraft remembers what happened to it.
+A heavy landing puts the jet in maintenance, an over-G grounds it for an inspection,
+a write-up waits for the next pilot in his cockpit, and a lost aircraft is never replaced.
+
+Until now, a Falcon BMS flight ended when you left the 3D world: nothing stayed with the aircraft
+and nothing stayed with the squadron. Live Σquadron gives the aircraft, the pilots and the squadron
+a memory. What you do today is still there tomorrow, for you and for the next pilot of the same jet.
+
+> **Not for the casual player.** Live Σquadron is made for the **hard-core simmer** who wants the
+> maximum realism from Falcon BMS. It does not forgive: mistakes cost aircraft, days of maintenance
+> and points in the Safety Ranking, and a lost aircraft never comes back.
+
+> **Solo or squadron?** A solo pilot who does not belong to a squadron can use it too: every F-16 flight
+> is recorded and measured, with a personal logbook. But the **full benefits** (fleet, maintenance,
+> aircraft forms, squadron flights and logbook, Safety Ranking) come only when you **join a virtual squadron**.
+
+> **Work in progress.** Live Σquadron is an ambitious program and still a WIP. Some parts are not yet
+> tested in every situation (for example every multiplayer setup). With your feedback it gets better,
+> version by version. Please open an issue or post in the forum thread.
+
+## Download
+
+Get the latest **Live_Squadron_v&lt;version&gt;.exe** from the
+[Releases](https://github.com/Mystic16th/Live-Squadron/releases/latest) page, together with the
+**User Manual (PDF)**. No installation: put it in any folder and run it.
+The program tells you when a new version is out.
+
+Windows may show "Windows protected your PC" (the program is not signed):
+choose **More info → Run anyway**.
+
+## What it does
+
+- **Automatic recorder**: runs next to BMS and records every F-16 flight by itself. Nothing to press in flight.
+- **Flight events** measured from the aircraft, with limits from real F-16 procedures: landing rate (smooth, firm,
+  heavy, very heavy), over-G, gear and tire speeds, FTIT, brake energy, taxi speed, riding the brakes,
+  parking brake, ramp-start checks (FLCS BIT, EPU check) and the shutdown procedure.
+- **Squadron fleet** of 18 aircraft, each with its own serial number, crew chief and history:
+  flight hours, phase inspection every 300 h, landing gear, brakes, tires and engine life.
+- **Maintenance in real days** after flight events and wear & tear, random snags, bird strikes and FOD.
+  The Maintenance Control board shows what is grounded, restricted or due; the CO/XO can cannibalize
+  a part from another grounded aircraft.
+- **Write-ups in the cockpit**: an open write-up (HUD, TACAN, MFD…) is set as a real fault in your BMS cockpit.
+- **Aircraft forms**: before every flight the pilot reviews his aircraft and signs for it.
+- **Squadron Flights**: the leader creates a 1–4 ship flight, the others join and pick their position
+  (#1 FL, #2, #3 EL, #4). Short of aircraft? A sister squadron of the same air force lends up to 3 aircraft per 6 months.
+- **Squadron logbook**: hours, flights, day / night, landings, AAR and TFR of every pilot; every flight with its
+  pilots and aircraft, take-off and landing airfield (all theaters), and the remarks of each pilot. Export to Excel.
+- **Personal logbook** and flight report of every flight. Export to Excel.
+- **Safety Ranking** of the pilots (penalty points per 10 flights), currency warnings (night landing, AAR, TFR),
+  DNIF after the loss of an aircraft.
+- **Losses are for ever**: W/O aircraft are never replaced, a probable cause is written in the aircraft history,
+  the local press tells the story, and a squadron that loses 25% of its fleet in accidents gets a permanent safety warning.
+- **Tail art**: the CO picks the tail of the squadron from the F-16 skins of his Falcon BMS
+  (HTO, KTO, or a custom skin he installed). The serial of each aircraft is painted on it,
+  and everybody sees the same tail, also other squadrons when the squadron is public.
+- **Squadron colours**: the CO chooses the colours of the program for the whole squadron:
+  10 presets, his own colours, or colours suggested by the squadron patch.
+- **Squadrons list**: every registered squadron, public or private. Public squadrons show their fleet status,
+  numbers, tail art and Safety Ranking.
+- **Familiarization squadron**: try the program first. Active at once, not ranked, deleted after 7 days.
+- Weapon hits (also captive) and PFL messages are never counted against the aircraft or the pilot.
+  Invulnerability gives no safety net: a crash still writes the aircraft off.
+
+## Requirements
+
+- Windows 10 or 11, Falcon BMS 4.38
+- Internet connection for the squadron
+
+## Getting started
+
+1. The commanding officer creates the squadron and gets a squadron code.
+   The squadron is active when 2 pilots have joined from their own PCs.
+   Want to try the program first? Tick **Familiarization squadron**: it is active at once,
+   is not ranked and is deleted after 7 days (or earlier by the CO).
+2. Each pilot chooses **Join a squadron**, enters the code and picks his name.
+3. Before every flight: **Squadron Flights → New flight** (or join one), load the .tac
+   (all pilots of the flight load the same one), press **Ready to Fly**,
+   review the aircraft forms and sign for the aircraft, then start BMS.
+   Only flights created with New flight count for the squadron.
+
+The **User Manual (PDF)** explains every page step by step.
+
+## Good to know
+
+- **Tail art** is cut from the skins installed on the CO's PC; nothing from BMS is shipped
+  with the program. Tail art: Falcon BMS and its skin authors.
+- **Another squadron?** *Join or create* is always in the menu; the PC signs out of the
+  current squadron first (your flights stay in My flights).
+- **No internet during a flight?** Nothing is lost. The flight is recorded on your PC
+  and sent to the squadron when the connection is back (or the next time you start the program).
+- **The CO lost access** (new PC, reinstalled Windows)? Two ways back in:
+  - with the **recovery key** (shown when the squadron was created, and kept on the CO's PC
+    in `%LOCALAPPDATA%\Live_Squadron\backup`): *Join a squadron* → enter the code → pick the CO → recovery key;
+  - or the **XO** opens *Squadron → Pilots* and presses **Reset sign-in** for the CO;
+    the CO then joins again with the squadron code.
+- A full copy of the squadron is kept up to date on the PCs of the CO and the XO.
+- **Deleting flights**: flights flown with a squadron are deleted from *My flights* on every PC
+  when the squadron is deleted (by the CO, or when a Familiarization squadron ends), so everybody
+  starts clean. Flights flown without a squadron can be deleted with *Delete solo flights*.
+- Campaign support comes in a later version.
+
+## Feedback
+
+One person cannot test everything. The more pilots and squadrons fly with Live Σquadron,
+the better it gets. Please report bugs and ideas in the Issues, with the program version,
+the theater, single player or multiplayer, and a screenshot of the flight report.
+
+---
+Created by Mystic_J
