@@ -1,8 +1,5 @@
 # Live-Squadron
 A persistent F-16 squadron for Falcon BMS 
-# Live Σquadron
-
-**A persistent F-16 squadron for Falcon BMS 4.38.**
 
 Every flight is recorded by itself, and every aircraft remembers what happened to it.
 A heavy landing puts the jet in maintenance, an over-G grounds it for an inspection,
