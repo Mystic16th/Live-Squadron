@@ -1,5 +1,6 @@
-# Live-Squadron
-A persistent F-16 squadron for Falcon BMS 
+# Live Σquadron
+
+**A persistent F-16 squadron for Falcon BMS 4.38.**
 
 Every flight is recorded by itself, and every aircraft remembers what happened to it.
 A heavy landing puts the jet in maintenance, an over-G grounds it for an inspection,
@@ -35,24 +36,41 @@ choose **More info → Run anyway**.
 
 - **Automatic recorder**: runs next to BMS and records every F-16 flight by itself. Nothing to press in flight.
 - **Flight events** measured from the aircraft, with limits from real F-16 procedures: landing rate (smooth, firm,
-  heavy, very heavy), over-G, gear and tire speeds, FTIT, brake energy, taxi speed, riding the brakes,
-  parking brake, ramp-start checks (FLCS BIT, EPU check) and the shutdown procedure.
+  heavy, very heavy), over-G, gear and tire speeds, FTIT, brake energy, speed in the 90° taxi turns, riding the brakes,
+  parking brake, ramp-start checks (FLCS BIT, EPU check), the ejection seat (armed for take-off, safe after landing),
+  EPU running in flight, engine flameout and airstart, fuel starvation, high-speed aborts and the shutdown procedure.
+  Touch-and-go landings, go-arounds and the approach AOA (FAST / ON SPEED / SLOW) are logged too.
 - **Squadron fleet** of 18 aircraft, each with its own serial number, crew chief and history:
   flight hours, phase inspection every 300 h, landing gear, brakes, tires and engine life.
 - **Maintenance in real days** after flight events and wear & tear, random snags, bird strikes and FOD.
-  The Maintenance Control board shows what is grounded, restricted or due; the CO/XO can cannibalize
-  a part from another grounded aircraft.
+  A repaired fault may come back (REPEAT, RECURRING) or not be found by the shop (CND). Two phase docks per squadron:
+  a third aircraft due for its phase waits for a dock. The Maintenance Control board shows what is grounded, restricted,
+  in the docks or waiting; the CO/XO can cannibalize a part from another grounded aircraft.
+  A phase flow chart shows how the phase inspections of the fleet are spread.
+- **The last 60 seconds before a W/O** go with the report (altitude, height above the ground, speed, G, attitude,
+  engine, fuel), so the CO can tell a program error from a real crash before voiding it. The pilot file shows the trend of the touchdown sink rate and of the fuel at landing.
 - **Write-ups in the cockpit**: an open write-up (HUD, TACAN, MFD…) is set as a real fault in your BMS cockpit.
 - **Aircraft forms**: before every flight the pilot reviews his aircraft and signs for it.
+- **Maintenance stagger**: Maintenance Control assigns the aircraft that keep the phase inspections of the fleet
+  spread out. Flight leaders and the CO/XO can ask for given S/Ns, but the Chief of Maintenance does not always agree.
 - **Squadron Flights**: the leader creates a 1–4 ship flight, the others join and pick their position
   (#1 FL, #2, #3 EL, #4). Short of aircraft? A sister squadron of the same air force lends up to 3 aircraft per 6 months.
 - **Squadron logbook**: hours, flights, day / night, landings, AAR and TFR of every pilot; every flight with its
-  pilots and aircraft, take-off and landing airfield (all theaters), and the remarks of each pilot. Export to Excel.
+  pilots and aircraft, take-off and landing airfield (all theaters), the landing grade and findings of each pilot
+  (point at them for the details), and the remarks of each pilot. Export to Excel.
 - **Personal logbook** and flight report of every flight. Export to Excel.
-- **Safety Ranking** of the pilots (penalty points per 10 flights), currency warnings (night landing, AAR, TFR),
+- **Safety Ranking** of the pilots (penalty points per 10 flights), currency warnings (landing, night landing, AAR, TFR),
   DNIF after the loss of an aircraft.
+- **Pilot file**: click a pilot name for his hours, landings by grade, hours by flight type, safety record and last flights.
+- **Distinctions**: F-16 hour patches (100 to 2000 h), 100 sorties and Flying Safety, awarded by the program.
+- **Technical log**: every write-up of an aircraft with the date it opened and was repaired.
+- **Formation readiness**: in an open flight, who has loaded the .tac and who is READY.
+- **Flight card**: a picture of every flight to copy or save.
+- **Fuel at landing**: landing below Normal Recovery (1000 lb), Minimum (800 lb) or Emergency Fuel (600 lb) goes on the pilot record.
+- **Same .tac check**: a warning before the flight when a pilot has another version of the mission, or the .tac changed after loading.
+- **Recorder errors**: an impossible W/O (the aircraft flew on and landed) is not counted. The CO can void a W/O caused by a bug, 2 times in 6 months, with a reason everybody sees; the pilot's My flights shows it as voided.
 - **Losses are for ever**: W/O aircraft are never replaced, a probable cause is written in the aircraft history,
-  the local press tells the story, and a squadron that loses 25% of its fleet in accidents gets a permanent safety warning.
+  the local press tells the story to every pilot of the squadron, and a squadron that loses 25% of its fleet in accidents gets a permanent safety warning.
 - **Tail art**: the CO picks the tail of the squadron from the F-16 skins of his Falcon BMS
   (HTO, KTO, or a custom skin he installed). The serial of each aircraft is painted on it,
   and everybody sees the same tail, also other squadrons when the squadron is public.
@@ -60,6 +78,10 @@ choose **More info → Run anyway**.
   10 presets, his own colours, or colours suggested by the squadron patch.
 - **Squadrons list**: every registered squadron, public or private. Public squadrons show their fleet status,
   numbers, tail art and Safety Ranking.
+- **Another PC**: sign in on a laptop or a second PC with your personal code, with no time limit (up to 3 PCs).
+- **Every aircraft signed for gets a flight report**: Squadron Flights shows NO FLIGHT REPORT, GROUND ABORT and AIR ABORT.
+- **Preflight checks**: the CO decides whether the FLCS BIT and the EPU check are required on a cold start.
+- **Visit a public squadron**: read-only look inside any public squadron: fleet, flights, maintenance, Safety Ranking and pilot files.
 - **Familiarization squadron**: try the program first. Active at once, not ranked, deleted after 7 days.
 - Weapon hits (also captive) and PFL messages are never counted against the aircraft or the pilot.
   Invulnerability gives no safety net: a crash still writes the aircraft off.
@@ -90,7 +112,8 @@ The **User Manual (PDF)** explains every page step by step.
 - **Another squadron?** *Join or create* is always in the menu; the PC signs out of the
   current squadron first (your flights stay in My flights).
 - **No internet during a flight?** Nothing is lost. The flight is recorded on your PC
-  and sent to the squadron when the connection is back (or the next time you start the program).
+  and sent to the squadron when the connection is back (or the next time you start the program),
+  up to 48 hours after the flight was created.
 - **The CO lost access** (new PC, reinstalled Windows)? Two ways back in:
   - with the **recovery key** (shown when the squadron was created, and kept on the CO's PC
     in `%LOCALAPPDATA%\Live_Squadron\backup`): *Join a squadron* → enter the code → pick the CO → recovery key;
