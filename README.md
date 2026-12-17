@@ -3,7 +3,7 @@
 **A persistent F-16 squadron for Falcon BMS 4.38.**
 
 Every flight is recorded by itself, and every aircraft remembers what happened to it.
-A heavy landing puts the jet in maintenance, an over-G grounds it for an inspection,
+A hard landing puts the jet in maintenance, an over-G grounds it for an inspection,
 a write-up waits for the next pilot in his cockpit, and a lost aircraft is never replaced.
 
 Until now, a Falcon BMS flight ended when you left the 3D world: nothing stayed with the aircraft
@@ -35,8 +35,8 @@ choose **More info → Run anyway**.
 ## What it does
 
 - **Automatic recorder**: runs next to BMS and records every F-16 flight by itself. Nothing to press in flight.
-- **Flight events** measured from the aircraft, with limits from real F-16 procedures: landing rate (smooth, firm,
-  heavy, very heavy), over-G, gear and tire speeds, FTIT, brake energy, speed in the 90° taxi turns, riding the brakes,
+- **Flight events** measured from the aircraft, with limits from real procedures: landing rate (normal, firm,
+  hard, very hard), over-G, gear and tire speeds, FTIT, brake energy, speed in the 90° taxi turns,
   parking brake, ramp-start checks (FLCS BIT, EPU check), the ejection seat (armed for take-off, safe after landing),
   EPU running in flight, engine flameout and airstart, fuel starvation, high-speed aborts and the shutdown procedure.
   Touch-and-go landings, go-arounds and the approach AOA (FAST / ON SPEED / SLOW) are logged too.
@@ -49,6 +49,14 @@ choose **More info → Run anyway**.
   A phase flow chart shows how the phase inspections of the fleet are spread.
 - **The last 60 seconds before a W/O** go with the report (altitude, height above the ground, speed, G, attitude,
   engine, fuel), so the CO can tell a program error from a real crash before voiding it. The pilot file shows the trend of the touchdown sink rate and of the fuel at landing.
+- **Landing grades** from the sink rate at touchdown only: NORMAL up to 360 fpm, FIRM to 600, HARD to 780, V.HARD above.
+  Point at any grade to see your numbers and the limits.
+- **Debrief**: click a flight to see all of it in one window: every position with landing, fuel, findings,
+  the maintenance of its aircraft and the remarks.
+- **Black Box**: your own flight again: click what happened and see that moment, its chart and a simple map. Only on your PC, the last 20 flights.
+- **Losses**: every W/O with its tail, date, probable cause, newspaper and last 60 seconds, second by second.
+- **Availability**: aircraft available now, back within 24 hours and 7 days, and near their phase inspection.
+- **Crew chief's note**: before you sign for an aircraft, the facts you should know about it, and the last remark of the pilots before you.
 - **Write-ups in the cockpit**: an open write-up (HUD, TACAN, MFD…) is set as a real fault in your BMS cockpit.
 - **Aircraft forms**: before every flight the pilot reviews his aircraft and signs for it.
 - **Maintenance stagger**: Maintenance Control assigns the aircraft that keep the phase inspections of the fleet
@@ -62,7 +70,8 @@ choose **More info → Run anyway**.
 - **Safety Ranking** of the pilots (penalty points per 10 flights), currency warnings (landing, night landing, AAR, TFR),
   DNIF after the loss of an aircraft.
 - **Pilot file**: click a pilot name for his hours, landings by grade, hours by flight type, safety record and last flights.
-- **Distinctions**: F-16 hour patches (100 to 2000 h), 100 sorties and Flying Safety, awarded by the program.
+- **Distinctions**: F-16 hour patches (100 to 2000 h), Flying Safety, the firsts (sortie, night landing, AAR, TFR) and steps for
+  sorties, night hours, AAR and clean flights, awarded by the program.
 - **Technical log**: every write-up of an aircraft with the date it opened and was repaired.
 - **Formation readiness**: in an open flight, who has loaded the .tac and who is READY.
 - **Flight card**: a picture of every flight to copy or save.
@@ -128,8 +137,9 @@ The **User Manual (PDF)** explains every page step by step.
 ## Feedback
 
 One person cannot test everything. The more pilots and squadrons fly with Live Σquadron,
-the better it gets. Please report bugs and ideas in the Issues, with the program version,
-the theater, single player or multiplayer, and a screenshot of the flight report.
+the better it gets. Was something recorded wrong? Press **Something wrong?** under the flight report in *My flights*:
+it saves the data of the flight in a file (no pilot or squadron name in it) and opens the Issues page. Attach the file and write
+what you expected, the theater, and single player or multiplayer. Ideas are welcome there too.
 
 ---
 Created by Mystic_J
