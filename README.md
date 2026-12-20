@@ -53,7 +53,12 @@ choose **More info → Run anyway**.
   Point at any grade to see your numbers and the limits.
 - **Debrief**: click a flight to see all of it in one window: every position with landing, fuel, findings,
   the maintenance of its aircraft and the remarks.
-- **Black Box**: your own flight again: click what happened and see that moment, its chart and a simple map. Only on your PC, the last 20 flights.
+- **Black Box**: a flight again, second by second: click what happened and see that moment, its chart and a simple map.
+  Your own last 20 flights on your PC, and the last 10 flights of every pilot of your squadron (only the squadron can see them).
+- **Map**: the whole flight on a real map, with every event and finding at the place it happened, and a replay with the F-16 of the BMS 2D map.
+- **Flight replay**: every aircraft of a squadron flight on one map and one clock, one colour per position, with #1 to #4 beside it.
+- **Approach & Landing**: for every landing, your height against a 3° line over the last 10 NM, the offset from the
+  runway line, the AOA on final, the touchdown, the gates at 3, 2 and 1 NM and the roll to 30 kt.
 - **Losses**: every W/O with its tail, date, probable cause, newspaper and last 60 seconds, second by second.
 - **Availability**: aircraft available now, back within 24 hours and 7 days, and near their phase inspection.
 - **Crew chief's note**: before you sign for an aircraft, the facts you should know about it, and the last remark of the pilots before you.
@@ -83,6 +88,12 @@ choose **More info → Run anyway**.
 - **Tail art**: the CO picks the tail of the squadron from the F-16 skins of his Falcon BMS
   (HTO, KTO, or a custom skin he installed). The serial of each aircraft is painted on it,
   and everybody sees the same tail, also other squadrons when the squadron is public.
+- **S/N on the 3D tails** (test, off until you turn it on in Settings): each jet of your flight shows its own S/N on the tail in 3D.
+  The program writes the numbers into the squadron's skin in your BMS folder before you enter 3D and puts the original back after the flight.
+  Only the stock BMS skins of Greece (F-16C 393, 321, B52M, B52+, B50), USA (single-seat F-16C/CM Block 30/32, 40/42, 50/52),
+  Israel (F-16C Block 30, 40 and F-16I), Netherlands and Norway (F-16AM), Turkey (F-16C Block 30, 40, 50, 50+).
+  Not available: Belgium, Denmark, Jordan, Egypt, South Korea, the Greek Block 30, US two-seaters and Block 10–25,
+  demo teams and skins painted by users (User Manual, section 26).
 - **Squadron colours**: the CO chooses the colours of the program for the whole squadron:
   10 presets, his own colours, or colours suggested by the squadron patch.
 - **Squadrons list**: every registered squadron, public or private. Public squadrons show their fleet status,
@@ -102,7 +113,7 @@ choose **More info → Run anyway**.
 
 ## Getting started
 
-1. The commanding officer creates the squadron and gets a squadron code.
+1. The commanding officer (or the XO) creates the squadron, picks his own name under *Who are you?* and gets a squadron code.
    The squadron is active when 2 pilots have joined from their own PCs.
    Want to try the program first? Tick **Familiarization squadron**: it is active at once,
    is not ranked and is deleted after 7 days (or earlier by the CO).
@@ -118,6 +129,8 @@ The **User Manual (PDF)** explains every page step by step.
 
 - **Tail art** is cut from the skins installed on the CO's PC; nothing from BMS is shipped
   with the program. Tail art: Falcon BMS and its skin authors.
+- **S/N on the 3D tails** is the only option that writes into your BMS folder. A full copy of the original texture is kept in
+  `%LOCALAPPDATA%\Live_Squadron\tail3d` until it is back in place (after the flight, at exit, or at the next start).
 - **Another squadron?** *Join or create* is always in the menu; the PC signs out of the
   current squadron first (your flights stay in My flights).
 - **No internet during a flight?** Nothing is lost. The flight is recorded on your PC
@@ -142,4 +155,6 @@ it saves the data of the flight in a file (no pilot or squadron name in it) and 
 what you expected, the theater, and single player or multiplayer. Ideas are welcome there too.
 
 ---
+Maps: [OpenFreeMap](https://openfreemap.org), data © OpenStreetMap contributors, drawn with MapLibre GL JS (BSD-3-Clause).
+
 Created by Mystic_J
