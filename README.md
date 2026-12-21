@@ -58,9 +58,12 @@ choose **More info → Run anyway**.
   Your own last 20 flights on your PC, and the last 10 flights of every pilot of your squadron (only the squadron can see them).
 - **Map**: the whole flight on a real map, with every event and finding at the place it happened, and a replay with the F-16 of the BMS 2D map.
 - **Flight replay**: every aircraft of a squadron flight on one map and one clock, one colour per position, with #1 to #4 beside it.
+  Two aircraft that pass closer than about 500 ft are marked as a near miss (an indication only: no points).
+- **Mission**: flights that loaded the same .tac and flew together are shown together. Each flight keeps its own Debrief and replay,
+  and the Mission replay shows all of them on one map, one colour per flight. Hide the flights you do not want to see.
 - **Limits and What it cost**: during a replay, the F-16 against its limits (load, engine and afterburner, fuel, speed and AOA with the gear down,
   tire speed), and at every event that counts, the work on the aircraft and the penalty points.
-- **Shared link**: show one flight to anybody, in any browser, also on a phone: the Debrief, the replay and the tapes. It works until you revoke it.
+- **Shared link**: show one flight, or a whole mission, to anybody, in any browser, also on a phone: the Debrief, the replay and the tapes. It works until you revoke it.
 - **Tape**: the YouTube video of a pilot's flight, one click away in Squadron Flights and in the Debrief.
 - **Approach & Landing**: for every landing, your height against a 3° line over the last 10 NM, the offset from the
   runway line, the AOA on final, the touchdown, the gates at 3, 2 and 1 NM and the roll to 30 kt.
@@ -72,6 +75,7 @@ choose **More info → Run anyway**.
 - **Availability**: aircraft available now, back within 24 hours and 7 days, and near their phase inspection.
 - **Crew chief's note**: before you sign for an aircraft, the facts you should know about it, and the last remark of the pilots before you.
 - **Write-ups in the cockpit**: an open write-up (HUD, TACAN, MFD…) is set as a real fault in your BMS cockpit.
+  An over-G or a hard landing can leave one for the next pilot.
 - **Aircraft forms**: before every flight the pilot reviews his aircraft and signs for it.
 - **Maintenance stagger**: Maintenance Control assigns the aircraft that keep the phase inspections of the fleet
   spread out. Flight leaders and the CO/XO can ask for given S/Ns, but the Chief of Maintenance does not always agree.
@@ -110,6 +114,7 @@ choose **More info → Run anyway**.
 - **Squadrons list**: every registered squadron, public or private. Public squadrons show their fleet status,
   numbers, tail art and Safety Ranking.
 - **Another PC**: sign in on a laptop or a second PC with your personal code, with no time limit (up to 3 PCs).
+- **Spare aircraft**: after a ground abort, *Step to the spare* gives you another aircraft in the same flight and position.
 - **Every aircraft signed for gets a flight report**: Squadron Flights shows NO FLIGHT REPORT, GROUND ABORT and AIR ABORT.
 - **Preflight checks**: the CO decides whether the FLCS BIT and the EPU check are required on a cold start.
 - **Visit a public squadron**: read-only look inside any public squadron: fleet, flights, maintenance, Safety Ranking, Flight Safety and pilot files.
