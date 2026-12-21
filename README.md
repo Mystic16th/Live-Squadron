@@ -54,6 +54,7 @@ choose **More info → Run anyway**.
 - **Debrief**: click a flight to see all of it in one window: every position with landing, fuel, findings,
   the maintenance of its aircraft and the remarks.
 - **Black Box**: a flight again, second by second: click what happened and see that moment, its chart and a simple map.
+  The RPM chart is red where the afterburner is on.
   Your own last 20 flights on your PC, and the last 10 flights of every pilot of your squadron (only the squadron can see them).
 - **Map**: the whole flight on a real map, with every event and finding at the place it happened, and a replay with the F-16 of the BMS 2D map.
 - **Flight replay**: every aircraft of a squadron flight on one map and one clock, one colour per position, with #1 to #4 beside it.
@@ -68,6 +69,8 @@ choose **More info → Run anyway**.
   spread out. Flight leaders and the CO/XO can ask for given S/Ns, but the Chief of Maintenance does not always agree.
 - **Squadron Flights**: the leader creates a 1–4 ship flight, the others join and pick their position
   (#1 FL, #2, #3 EL, #4). Short of aircraft? A sister squadron of the same air force lends up to 3 aircraft per 6 months.
+- **Block time**: the hours of the pilots run from the first time the aircraft moves to the engine shutdown, as in a pilot's logbook.
+  The hours of the aircraft (phase, inspections) are counted in the air, as in the real maintenance records.
 - **Squadron logbook**: hours, flights, day / night, landings, AAR and TFR of every pilot; every flight with its
   pilots and aircraft, take-off and landing airfield (all theaters), the landing grade and findings of each pilot
   (point at them for the details), and the remarks of each pilot. Export to Excel.
