@@ -267,6 +267,53 @@
     return Math.max(0, ...Object.values(by));
   }
 
+  // v1.1.2: Near miss, indication only: two aircraft in the air closer than 500 ft that pass each other faster than 100 kt
+  // (in formation the relative speed is low). tracks: [{ p: [{ A: seconds, lat, lon, alt, air, ok }] }]; about 1 sample a second, so
+  // the place between two samples is worked out. Returns [{ a, b, A, ft, kt, lat, lon }], one for each pass.
+  const NEAR = { ft: 500, kt: 100, again: 30, gap: 3 };
+  function nearMisses(tracks) {
+    const out = [], M = 364567, at = (p, i, A) => { const u = p[i], v = p[i + 1], f = (A - u.A) / (v.A - u.A), k = Math.cos(u.lat * Math.PI / 180); return { x: (u.lon + (v.lon - u.lon) * f) * M * k, y: (u.lat + (v.lat - u.lat) * f) * M, z: u.alt + (v.alt - u.alt) * f }; };
+    const good = (u, v) => u.air && v.air && u.ok && v.ok && v.A > u.A && v.A - u.A <= NEAR.gap && [u, v].every(s => Number.isFinite(s.alt) && Number.isFinite(s.lat) && Number.isFinite(s.lon));
+    for (let a = 0; a < tracks.length; a++) for (let b = a + 1; b < tracks.length; b++) {
+      const P = tracks[a].p, Q = tracks[b].p; let i = 0, j = 0, best = null;
+      const put = () => { if (best && best.kt > NEAR.kt) { // the speed at the closest moment: leaving a formation is not a near miss
+        const l = out[out.length - 1]; if (l && l.a === a && l.b === b && best.A - l.A < NEAR.again) { if (best.ft < l.ft) out[out.length - 1] = best; } else out.push(best); } best = null; };
+      while (i < P.length - 1 && j < Q.length - 1) {
+        const A0 = Math.max(P[i].A, Q[j].A), A1 = Math.min(P[i + 1].A, Q[j + 1].A);
+        if (A1 > A0 && good(P[i], P[i + 1]) && good(Q[j], Q[j + 1])) {
+          // both move on a straight line here: the moment they are closest
+          const d = A => { const u = at(P, i, A), v = at(Q, j, A), k = Math.cos(P[i].lat * Math.PI / 180) / Math.cos(Q[j].lat * Math.PI / 180); return { x: v.x * k - u.x, y: v.y - u.y, z: v.z - u.z }; };
+          const s = d(A0), e = d(A1), T = A1 - A0, v = { x: (e.x - s.x) / T, y: (e.y - s.y) / T, z: (e.z - s.z) / T }, vv = v.x * v.x + v.y * v.y + v.z * v.z;
+          const t = vv > 0 ? Math.max(0, Math.min(T, -(s.x * v.x + s.y * v.y + s.z * v.z) / vv)) : 0, ft = Math.hypot(s.x + v.x * t, s.y + v.y * t, s.z + v.z * t), kt = Math.sqrt(vv) / 1.68781;
+          if (ft < NEAR.ft) { if (!best || ft < best.ft) { const f = (A0 + t - P[i].A) / (P[i + 1].A - P[i].A); best = { a, b, A: A0 + t, ft, kt, lat: P[i].lat + (P[i + 1].lat - P[i].lat) * f, lon: P[i].lon + (P[i + 1].lon - P[i].lon) * f }; } }
+          else if (ft >= NEAR.ft) put();
+        }
+        if (P[i + 1].A <= Q[j + 1].A) i++; else j++;
+      }
+      put();
+    }
+    return out.sort((x, y) => x.A - y.A);
+  }
+
+  // v1.1.2: Mission: the flights that loaded the same .tac and were recorded at the same time (the same function as in the worker)
+  function missions(rows) {
+    const by = new Map();
+    for (const f of rows) {
+      if (!f.group_id) continue;
+      const s = f.sum || {}, a = Date.parse(f.started), b = a + 1000 * (Number(s.du) || Number(s.bt) || Number(f.airborne_sec) || 0);
+      if (!Number.isFinite(a)) continue;
+      const g = by.get(f.group_id) || by.set(f.group_id, { id: f.group_id, a, b, tac: {} }).get(f.group_id);
+      g.a = Math.min(g.a, a); g.b = Math.max(g.b, b); if (s.tc) g.tac[s.tc] = (g.tac[s.tc] || 0) + 1;
+    }
+    const out = [], open = {};
+    for (const g of [...by.values()].sort((x, y) => x.a - y.a || (x.id < y.id ? -1 : 1))) {
+      const tc = Object.keys(g.tac).sort((x, y) => g.tac[y] - g.tac[x] || (x < y ? -1 : 1))[0]; if (!tc) continue;
+      const c = open[tc], both = c ? (Math.min(c.b, g.b) - Math.max(c.a, g.a)) / 1000 : 0;
+      if (c && both > 0 && (both >= 300 || both >= Math.min(c.b - c.a, g.b - g.a) / 2000)) { c.groups.push(g.id); c.b = Math.max(c.b, g.b); } else out.push(open[tc] = { a: g.a, b: g.b, groups: [g.id] });
+    }
+    return out.filter(m => m.groups.length > 1);
+  }
+
   // Debrief: the positions of one flight. d = the server's answer, flights = the flights of the state.
   function debrief(d, flights, nowMs) {
     const g = d.group, own = (Array.isArray(flights) ? flights : []).filter(f => f && f.group_id === g.id)
@@ -275,10 +322,11 @@
     const stateOf = f => f.voided_by ? 'voided' : f.lost ? 'wo' : f.sum && f.sum.ga ? 'ground' : f.sum && f.sum.air ? 'air' : 'normal';
     const positions = g.serials.map((serial, i) => {
       const m = d.members.find(x => x.serial === serial) || null;
-      const fl = own.filter(f => f.serial === serial);
+      // v1.1.2: also the aircraft this pilot left on the ground before he stepped to the spare
+      const fl = own.filter(f => f.serial === serial || (m && f.pilot_id === m.pilotId && !g.serials.includes(f.serial)));
       const seen = new Set(), maint = [];
       for (const x of d.maint) {
-        if (x.serial !== serial || x.kind === 'wait') continue;
+        if (!(x.serial === serial || fl.some(f => f.serial === x.serial)) || x.kind === 'wait') continue;
         const reason = plainReason(x.reason), k = reason + x.start;
         if (!seen.has(k)) { seen.add(k); maint.push({ reason, start: x.start, until: x.until, active: Date.parse(x.until) > nowMs, log: /^Write-up/.test(reason) }); }
       }
@@ -615,5 +663,5 @@
   // the numbers inside the engine line of the server ("118 / 150 h · 64 starts · ..."); null = not there
   const engineNums = t => { const m = /^([\d,.]+) \/ ([\d,.]+) h(?: · ([\d,.]+) starts)?/.exec(String(t || '')); return m ? { hours: m[1], life: m[2], starts: m[3] || null } : null; };
 
-  g.LSQ = { wo, LIM, canBlend, limitsAt, limitLines, costOf, costsOf, cardAt, mishapOrder, flightEvents, PLACE, safety, reportNo, engineNums, approaches, eventMoment, eventMeasure, shownDistinctions, earnedIn, frequentFindings, lastRemark, flightSec, blockSec, blockNight, landingTitle, gradeOf, LDG_LIMITS, landingInfo, regradeFlight, words, techLogOpen, debrief, forecast, crewNote, losses, parseTrace, lastMinData, nearest, eventIndex, plainReason, landingGrade, pilotStats, distinctions, techLog, voidedOwnFlights, findings, landingTrend, trendScale, phaseFlow, GRADES, HOURS };
+  g.LSQ = { missions, nearMisses, wo, LIM, canBlend, limitsAt, limitLines, costOf, costsOf, cardAt, mishapOrder, flightEvents, PLACE, safety, reportNo, engineNums, approaches, eventMoment, eventMeasure, shownDistinctions, earnedIn, frequentFindings, lastRemark, flightSec, blockSec, blockNight, landingTitle, gradeOf, LDG_LIMITS, landingInfo, regradeFlight, words, techLogOpen, debrief, forecast, crewNote, losses, parseTrace, lastMinData, nearest, eventIndex, plainReason, landingGrade, pilotStats, distinctions, techLog, voidedOwnFlights, findings, landingTrend, trendScale, phaseFlow, GRADES, HOURS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

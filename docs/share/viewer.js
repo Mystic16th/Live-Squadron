@@ -72,7 +72,7 @@
       const tapes = o.tape ? p.reports.map(r => o.tape(r.flight)).filter(Boolean).map(h => '<br>' + h).join('') : '', cols = o.maint ? 6 : 5;
       const mt = p.maint.length ? p.maint.map(m => `<div class="f">${esc(m.reason)}${m.log ? '' : `<small>${m.active ? `<span style="color:var(--amber)">until ${back(m.until)}</span>` : 'done ' + dday(m.until)}</small>`}</div>`).join('') : p.reports.length && p.state !== 'wo' ? '<span class="s">none</span>' : '';
       const who = `<td class="p" rowspan="${Math.max(1, p.reports.length)}"><b${tip(POS_TIP[p.i])}>${POS[p.i]}</b>${p.pilot ? o.pilot(p.pilot, p.pilotId) + '<br>' : ''}${o.serial(p.serial)}${tapes}</td>`;
-      const rows = p.reports.length ? p.reports.map((r, j) => `<tr>${j ? '' : who}<td>${pill(r.state, r.flight)}${r.lossPoints ? `<br>${pts(r.lossPoints)}` : ''}${o.extra ? o.extra(r) : ''}</td>${rep(r)}${j || !o.maint ? '' : `<td rowspan="${p.reports.length}">${mt}</td>`}</tr>`).join('') : `<tr>${who}<td colspan="${cols}">${pill(p.state)}</td></tr>`;
+      const rows = p.reports.length ? p.reports.map((r, j) => `<tr>${j ? '' : who}<td>${pill(r.state, r.flight)}${r.flight.serial !== p.serial ? `<br>${o.serial(r.flight.serial)}` : ''}${r.lossPoints ? `<br>${pts(r.lossPoints)}` : ''}${o.extra ? o.extra(r) : ''}</td>${rep(r)}${j || !o.maint ? '' : `<td rowspan="${p.reports.length}">${mt}</td>`}</tr>`).join('') : `<tr>${who}<td colspan="${cols}">${pill(p.state)}</td></tr>`;
       const lm = p.reports.map(r => (o.lastMin ? o.lastMin(r) : '')).filter(Boolean).map(h => `<tr><td></td><td colspan="${cols}"><b>Last 60 s</b>${h}</td></tr>`).join('');
       return rows + lm;
     };
@@ -107,7 +107,7 @@
     ['rpm', 'RPM', '%', n0, 5, 'Engine speed. Red in its chart: the afterburner is on (flights recorded with v1.0.0 or newer).'],
     ['fuel', 'Fuel', 'lb', n0, 100, 'All the fuel on board.'],
   ];
-  const AB_TIP = 'Red: the afterburner is on. BMS gives no afterburner signal: it is worked out from the rpm and the nozzle, so the lowest afterburner setting may not show. Not counted for points or maintenance.';
+  const AB_TIP = 'Red: the afterburner is on. BMS gives no afterburner signal: it is worked out from the rpm and the nozzle, with a rule for the PW and one for the GE engine. The lowest afterburner setting may not show. The flight of another pilot with a GE engine, recorded before v1.1.2, can show too much red. Not counted for points or maintenance.';
   const W = 700;
   // the line of a series between two samples: the lowest and the highest value of every pixel column
   function linePath(t, v, i0, i1, x, y) {
@@ -508,7 +508,11 @@
     return A;
   }
   g.LSQ_replayClock = replayClock;
-  function mountReplay(el, tracks0, clock) {
+  // v1.1.2: o.flights: [{ name }] = a Mission replay: one colour for each flight (track.flt), names 1-1, 1-2, 2-1…, a tick
+  // to hide a flight. o.near: also the near misses (indication only).
+  const FLT_COL = ['#3b8bff', '#f08a3c', '#3fbf6a', '#e05fc4', '#f2d14c', '#4fd6d6', '#b07cff', '#ff6b6b', '#c8d0da', '#9bcf3f'];
+  const NEAR_TIP = 'Indication only: no points, and it is not kept anywhere. Two aircraft of the squadron less than 500 ft from each other, passing at more than 100 kt. It is worked out from about one sample a second and the lag between the PCs, so the distance is approximate.';
+  function mountReplay(el, tracks0, clock, o = {}) {
     closeMaps();
     let ref = null;
     const tracks = tracks0.map(tr => {
@@ -516,7 +520,7 @@
       // a flight that started just before midnight and one just after: the same day on the replay
       let shift = 0; if (n) { if (ref === null) ref = RA[0]; else if (RA[0] - ref > 43200) shift = -86400; else if (ref - RA[0] > 43200) shift = 86400; }
       for (let i = 0; i < n; i++) if (Number.isFinite(S.lat && S.lat[i]) && Number.isFinite(S.lon[i]) && (S.lat[i] || S.lon[i])) coords.push({ A: RA[i] + shift, lon: S.lon[i], lat: S.lat[i], i });
-      return { ...tr, coords, RA: Array.from(RA, v => v + shift), col: POS_COL[tr.pos] || '#ccc' };
+      return { ...tr, coords, RA: Array.from(RA, v => v + shift), col: (o.flights ? FLT_COL[tr.flt % FLT_COL.length] : POS_COL[tr.pos]) || '#ccc', nm: o.flights ? `${tr.flt + 1}-${tr.pos + 1}` : POS_NAME[tr.pos] || '' };
     }).filter(tr => tr.coords.length > 1);
     if (!tracks.length) { el.innerHTML = '<div class="empty">No flight data with a position on the map (flights flown before v0.9.8 have none).</div>'; return; }
     const A0 = Math.min(...tracks.map(tr => tr.coords[0].A)), A1 = Math.max(...tracks.map(tr => tr.coords[tr.coords.length - 1].A));
@@ -529,7 +533,14 @@
     const momentOf = (tr, e, A) => { if (!['overg', 'gearspeed', 'tirespeed'].includes(e.kind)) return A; const i = g.LSQ.eventMoment(tr.d, e); return i >= 0 && Math.abs(tr.RA[i] - A) < 20 ? tr.RA[i] : A; };
     const evs = [];
     for (const tr of tracks) for (const e of tr.events || []) if (e.gameTime >= 0) { let A = e.gameTime; while (A < A0 - 43200) A += 86400; while (A > A1 + 43200) A -= 86400; A = momentOf(tr, e, A); const p = at(tr, A); if (p) evs.push({ ...e, A, at: A, tr, p }); }
+    if (o.near) for (const n of g.LSQ.nearMisses(tracks.map(tr => ({ p: tr.coords.map(c => ({ A: c.A, lat: c.lat, lon: c.lon, alt: tr.d.s.alt ? tr.d.s.alt[c.i] : NaN, air: !(tr.d.s.ground && tr.d.s.ground[c.i]), ok: !(tr.d.s.frozen && tr.d.s.frozen[c.i]) && !(tr.d.cut && tr.d.cut[c.i]) })) })))) {
+      const x = tracks[n.a], y = tracks[n.b], ft = Math.max(10, Math.round(n.ft / 10) * 10);
+      evs.push({ kind: 'near', severity: 'info', title: `Near miss · about ${ft} ft`, detail: `${x.nm} ${x.label} and ${y.nm} ${y.label}, passing at about ${Math.round(n.kt / 10) * 10} kt. ${NEAR_TIP}`, A: n.A, at: n.A, tr: x, tr2: y, p: { lon: n.lon, lat: n.lat, i: 0, k: 0 } });
+    }
     evs.sort((a, b) => a.A - b.A);
+    const hid = new Set(), shows = e => !hid.has(e.tr.flt) && !(e.tr2 && hid.has(e.tr2.flt)), who = e => e.tr.nm + (e.tr2 ? ' / ' + e.tr2.nm : '');
+    const acBtn = (tr, j) => `<button class="rpac" data-ac="${j}" data-tip="Click: follow this aircraft."><i style="background:${tr.col}"></i><span><b>${esc(tr.nm)} ${esc(tr.label)}</b><small class="num" data-acnow="${j}"></small></span></button>`;
+    const acList = o.flights ? o.flights.map((f, k) => { const l = tracks.map((tr, j) => (tr.flt === k ? acBtn(tr, j) : '')).join(''); return l && `<label class="rpfl" data-tip="Show or hide this flight: its aircraft, tracks and events."><input type="checkbox" checked data-flt="${k}"><i style="background:${FLT_COL[k % FLT_COL.length]}"></i><b>Flight ${k + 1}</b><span>${esc(f.name)}</span></label><div data-fltl="${k}">${l}</div>`; }).join('') : tracks.map(acBtn).join('');
     el.innerHTML = `<div class="vw mpw"><div class="mpmap"><div class="mpview"><div class="mpbox"></div><div class="mpmsg">Loading the map…</div>
       <div class="mplook vseg"><button data-look="dark" data-tip="Dark map.">Dark</button><button data-look="light" data-tip="Light map.">Light</button>${LIM_BTN}</div></div>
       <div class="mpctl"><button class="mpplay" data-play data-tip="Play the flight: every aircraft flies its track on the same clock. Space: play / pause.">▶</button>
@@ -537,11 +548,11 @@
         <input type="range" class="mprange" min="0" max="1000" value="0" data-tip="Drag to move in time.">
         <span class="mpclock num"></span>
         <label class="mpfollow" data-tip="Keep the chosen aircraft in the middle of the map (click a line on the right to choose it). The mouse wheel zooms around it. Drag the map to look around: Follow goes off."><input type="checkbox"> Follow</label></div>${clsChips(evs)}</div>
-      <div class="rpside"><div class="apsec"><h4>Aircraft</h4>${tracks.map((tr, j) => `<button class="rpac" data-ac="${j}" data-tip="Click: follow this aircraft."><i style="background:${tr.col}"></i><span><b>${esc(POS_NAME[tr.pos] || '')} ${esc(tr.label)}</b><small class="num" data-acnow="${j}"></small></span></button>`).join('')}</div>
-        <div class="apsec rpev"><h4>Events</h4>${evs.length ? evs.map((e, j) => `<button class="rpe" data-rpe="${j}" data-tip="Click: this moment."><i style="background:${e.tr.col}"></i><em class="evdot c-${clsOf(e)}"></em><span><b>${esc(e.title)}</b><small class="num">${esc(POS_NAME[e.tr.pos] || '')} · ${clock(e.A)}</small></span></button>`).join('') : '<div class="empty">No events with their moment.</div>'}</div><div data-cost></div></div></div>`;
+      <div class="rpside"><div class="apsec${o.flights ? ' rpfls' : ''}"><h4>${o.flights ? 'Flights' : 'Aircraft'}</h4>${acList}</div>
+        <div class="apsec rpev"><h4>Events</h4>${evs.length ? evs.map((e, j) => `<button class="rpe" data-rpe="${j}" data-tip="${esc(e.kind === 'near' ? e.detail : 'Click: this moment.')}"><i style="background:${e.tr.col}"></i><em class="evdot c-${clsOf(e)}"></em><span><b>${esc(e.title)}</b><small class="num">${esc(who(e))} · ${clock(e.A)}</small></span></button>`).join('') : '<div class="empty">No events with their moment.</div>'}</div><div data-cost></div></div></div>`;
     const lim = limitsOn(el, el.querySelector('.mpview')); let shown = '', pin = null, lastLim = 0;
     const q = x => el.querySelector(x), box = q('.mpbox'), msg = q('.mpmsg');
-    let map = null, jets = [], playing = false, speed = 8, A = A0, raf = 0, last = 0, lastLine = 0, follow = 0, started = false;
+    let map = null, jets = [], playing = false, speed = 8, A = A0, raf = 0, last = 0, lastLine = 0, follow = 0, started = false; const marks = [];
     const stop = () => { playing = false; cancelAnimationFrame(raf); if (map) followJet(map, false); q('[data-play]').textContent = '▶'; };
     const flown = tr => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: started ? tr.coords.filter(c => c.A <= A).map(c => [c.lon, c.lat]) : [] } });
     const addTracks = () => {
@@ -563,11 +574,19 @@
         if (j === follow && p && map) { const fol = q('.mpfollow input').checked; followJet(map, fol && playing, fol && (playing || force) ? [p.lon, p.lat] : null, force); }
       });
       const t = performance.now(), tf = tracks[follow];
-      if (force || t - lastLim > 80) { lastLim = t; const sp = sampleAt(tf, A); lim.update(sp && g.LSQ.limitsAt(tf.d, sp.i, sp.f), `${POS_NAME[tf.pos] || ''} ${tf.label}`, clock(A)); }
-      const cards = g.LSQ.cardAt(evs, A, pin), key = cards.map(e => evs.indexOf(e)).join(); if (pin && !cards.includes(pin)) pin = null; if (key !== shown) { shown = key; q('[data-cost]').innerHTML = costHTML(cards, e => `<i style="background:${e.tr.col}"></i>${esc(POS_NAME[e.tr.pos] || '')} · `); }
+      if (force || t - lastLim > 80) { lastLim = t; const sp = sampleAt(tf, A); lim.update(sp && g.LSQ.limitsAt(tf.d, sp.i, sp.f), `${tf.nm} ${tf.label}`, clock(A)); }
+      const cards = g.LSQ.cardAt(o.flights ? evs.filter(shows) : evs, A, pin), key = cards.map(e => evs.indexOf(e)).join(); if (pin && !cards.includes(pin)) pin = null; if (key !== shown) { shown = key; q('[data-cost]').innerHTML = costHTML(cards, e => `<i style="background:${e.tr.col}"></i>${esc(e.tr.nm)} · `); }
       if (map && (force || t - lastLine > 250)) { lastLine = t; tracks.forEach((tr, j) => { const s = map.getSource('f' + j); if (s) s.setData(flown(tr)); }); }
       q('.mprange').value = Math.round((A - A0) / Math.max(1, A1 - A0) * 1000);
       const e2 = A - A0; q('.mpclock').textContent = `${clock(A)} · ${Math.floor(e2 / 60)}:${String(Math.floor(e2 % 60)).padStart(2, '0')}`;
+    };
+    // v1.1.2: a flight that is not ticked: no aircraft, track, tag or event
+    const hide = () => {
+      tracks.forEach((tr, j) => { const h = hid.has(tr.flt); if (jets[j]) jets[j].getElement().classList.toggle('flth', h); if (map) for (const id of ['t' + j + 'c', 't' + j, 'f' + j]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', h ? 'none' : 'visible'); });
+      evs.forEach((e, j) => { const h = !shows(e); if (marks[j]) marks[j].classList.toggle('flth', h); el.querySelector(`[data-rpe="${j}"]`).classList.toggle('flth', h); });
+      el.querySelectorAll('[data-fltl]').forEach(d => d.classList.toggle('flth', hid.has(+d.dataset.fltl)));
+      if (hid.has(tracks[follow].flt)) { const j = tracks.findIndex(tr => !hid.has(tr.flt)); if (j >= 0) setFollow(j); }
+      if (pin && !shows(pin)) pin = null; place(A, true);
     };
     const begin = () => { if (!started && map) { started = true; tracks.forEach((tr, j) => { if (map.getLayer('t' + j)) map.setPaintProperty('t' + j, 'line-opacity', 0.3); }); } };
     const start = () => { begin(); if (A >= A1) place(A0, true); playing = true; q('[data-play]').textContent = '❚❚'; last = performance.now();
@@ -590,16 +609,17 @@
       map.on('load', () => {
         if (dead) return; loaded = true; clearTimeout(timer); msg.style.display = 'none';
         addTracks();
-        evs.forEach((e, j) => { const m = evTag(e, POS_NAME[e.tr.pos] || '', `${POS_NAME[e.tr.pos] || ''} ${e.tr.label}`); m.style.setProperty('--pos', e.tr.col); m.classList.add('rp'); m.onclick = ev => { ev.stopPropagation(); el.querySelector(`[data-rpe="${j}"]`).click(); }; new ml.Marker({ element: m, anchor: 'bottom-left', offset: [-1, 0] }).setLngLat([e.p.lon, e.p.lat]).addTo(map); });
+        evs.forEach((e, j) => { const m = evTag(e, who(e), `${e.tr.nm} ${e.tr.label}`); marks[j] = m; m.style.setProperty('--pos', e.tr.col); m.classList.add('rp'); m.onclick = ev => { ev.stopPropagation(); el.querySelector(`[data-rpe="${j}"]`).click(); }; new ml.Marker({ element: m, anchor: 'bottom-left', offset: [-1, 0] }).setLngLat([e.p.lon, e.p.lat]).addTo(map); });
         wireChips(el, box);
-        jets = tracks.map(tr => { const m = new ml.Marker({ element: bjEl(POS_NAME[tr.pos] || '', tr.col) }).setLngLat([tr.coords[0].lon, tr.coords[0].lat]).addTo(map); bmsJet(m, tr.col, 0, 0); return m; });
+        jets = tracks.map(tr => { const m = new ml.Marker({ element: bjEl(tr.nm, tr.col) }).setLngLat([tr.coords[0].lon, tr.coords[0].lat]).addTo(map); bmsJet(m, tr.col, 0, 0); return m; });
         let x0 = 180, x1 = -180, y0 = 90, y1 = -90; for (const tr of tracks) for (const c of tr.coords) { x0 = Math.min(x0, c.lon); x1 = Math.max(x1, c.lon); y0 = Math.min(y0, c.lat); y1 = Math.max(y1, c.lat); }
         map.fitBounds([[x0, y0], [x1, y1]], { padding: lim.pad(x1 - x0, mercY(y1) - mercY(y0)), duration: 0, maxZoom: 13 });
-        place(A0, true);
+        place(A0, true); if (hid.size) hide();
       });
-      el.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { const v = b.dataset.look; if (v === mapLook.get() || !map) return; mapLook.set(v); setLook(v); map.setStyle(g.LSQ_MAP_STYLE || MAP_STYLES[v]); map.once('style.load', () => { addTracks(); place(A, true); }); });
+      el.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { const v = b.dataset.look; if (v === mapLook.get() || !map) return; mapLook.set(v); setLook(v); map.setStyle(g.LSQ_MAP_STYLE || MAP_STYLES[v]); map.once('style.load', () => { addTracks(); place(A, true); if (hid.size) hide(); }); });
       if (g.ResizeObserver) { const ro = new ResizeObserver(() => { if (dead || !box.isConnected) { ro.disconnect(); if (!dead) dispose(); return; } if (map) map.resize(); }); ro.observe(box); }
     }).catch(() => { if (!loaded && !dead) failed(); });
+    el.querySelectorAll('[data-flt]').forEach(c => c.onchange = () => { c.checked ? hid.delete(+c.dataset.flt) : hid.add(+c.dataset.flt); hide(); });
     q('[data-play]').onclick = () => playing ? stop() : start();
     el.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpeed(+b.dataset.spd));
     q('.mprange').oninput = e => { begin(); place(A0 + e.target.value / 1000 * (A1 - A0), true); };
