@@ -1,0 +1,11 @@
+/* the shared page: what differs from the program's window (style.css) */
+html, body { height:auto; overflow:visible; }
+body { min-height:100vh; display:flex; flex-direction:column; }
+main { flex:1; width:100%; max-width:1240px; margin:0 auto; padding:22px 20px 8px; }
+footer { padding:14px 20px 26px; color:var(--dim); font-size:12.5px; text-align:center; } footer a { color:var(--info); }
+.shead { display:flex; align-items:center; gap:18px; margin:0 0 18px; } .shead img { width:84px; height:84px; object-fit:contain; } .shead h1 { margin:0; font-size:24px; color:var(--strong); } .shead .sub { font-size:13.5px; }
+.stable { overflow-x:auto; } .shead + .card { overflow:visible; }
+.mpbox, .mpmsg { height:560px; }
+@media (max-width:1000px) { .mpw { grid-template-columns:1fr; } .rpside { max-height:none; } .rpev { max-height:260px; } }
+@media (max-width:900px) { .stable .dbt { min-width:760px; } }
+@media (max-width:640px) { main { padding:14px 10px 4px; } .card { padding:14px 12px; } .shead img { width:58px; height:58px; } .shead h1 { font-size:18px; } .mpbox, .mpmsg { height:380px; } .mpctl { flex-wrap:wrap; } .mprange { flex-basis:100%; order:5; } }

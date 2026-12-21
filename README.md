@@ -58,9 +58,17 @@ choose **More info → Run anyway**.
   Your own last 20 flights on your PC, and the last 10 flights of every pilot of your squadron (only the squadron can see them).
 - **Map**: the whole flight on a real map, with every event and finding at the place it happened, and a replay with the F-16 of the BMS 2D map.
 - **Flight replay**: every aircraft of a squadron flight on one map and one clock, one colour per position, with #1 to #4 beside it.
+- **Limits and What it cost**: during a replay, the F-16 against its limits (load, engine and afterburner, fuel, speed and AOA with the gear down,
+  tire speed), and at every event that counts, the work on the aircraft and the penalty points.
+- **Shared link**: show one flight to anybody, in any browser, also on a phone: the Debrief, the replay and the tapes. It works until you revoke it.
+- **Tape**: the YouTube video of a pilot's flight, one click away in Squadron Flights and in the Debrief.
 - **Approach & Landing**: for every landing, your height against a 3° line over the last 10 NM, the offset from the
   runway line, the AOA on final, the touchdown, the gates at 3, 2 and 1 NM and the roll to 30 kt.
 - **Losses**: every W/O with its tail, date, probable cause, newspaper and last 60 seconds, second by second.
+- **Aircraft Mishap Report**: a document for every W/O, with what was recorded, the last 60 seconds, the probable cause and the review
+  and signature of the CO. Print it or save it as PDF.
+- **Aircraft Forms on paper**: hours, component life, technical log, maintenance and the last 20 flights of an aircraft with the signatures. Print or PDF.
+- **Flight Safety**: the squadron as a whole, without names: findings per 10 sorties, the most frequent ones, where they happen, the landings.
 - **Availability**: aircraft available now, back within 24 hours and 7 days, and near their phase inspection.
 - **Crew chief's note**: before you sign for an aircraft, the facts you should know about it, and the last remark of the pilots before you.
 - **Write-ups in the cockpit**: an open write-up (HUD, TACAN, MFD…) is set as a real fault in your BMS cockpit.
@@ -104,7 +112,7 @@ choose **More info → Run anyway**.
 - **Another PC**: sign in on a laptop or a second PC with your personal code, with no time limit (up to 3 PCs).
 - **Every aircraft signed for gets a flight report**: Squadron Flights shows NO FLIGHT REPORT, GROUND ABORT and AIR ABORT.
 - **Preflight checks**: the CO decides whether the FLCS BIT and the EPU check are required on a cold start.
-- **Visit a public squadron**: read-only look inside any public squadron: fleet, flights, maintenance, Safety Ranking and pilot files.
+- **Visit a public squadron**: read-only look inside any public squadron: fleet, flights, maintenance, Safety Ranking, Flight Safety and pilot files.
 - **Familiarization squadron**: try the program first. Active at once, not ranked, deleted after 7 days.
 - Weapon hits (also captive) and PFL messages are never counted against the aircraft or the pilot.
   Invulnerability gives no safety net: a crash still writes the aircraft off.
