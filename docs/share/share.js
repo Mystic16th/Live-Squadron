@@ -24,9 +24,9 @@
     document.title = `Mission · ${d.squadron.name} · Live Σquadron`;
     $('page').innerHTML = head(d.squadron, 'Mission') + `<div class="card"><h3 style="margin-bottom:10px"${tip('All the flights of this mission on one map, on the same clock, one colour for each flight. The names are flight - position: 2-1 is Flight 2, #1. Untick a flight to hide it.')}>Mission replay · ${vs.length} flights · ${ac.length} aircraft</h3><div id="replay"><div class="empty">${some ? 'Loading the replay…' : 'The replay data of this mission are no longer kept.'}</div></div></div>`
       + vs.map((v, k) => `<div class="card"><h3 style="margin-bottom:10px">Flight ${k + 1} · ${esc(v.type || 'Flight')}</h3><div class="stable">${debriefHTML(v, { pilot: n => esc(n), name: n => esc(n), serial: n => `<span class="num">${sn(n)}</span>`, tape: tapeBtn })}</div></div>`).join('');
-    const tracks = [];
-    for (const { k, p, f } of ac) if (f.trace) { try { tracks.push({ ...replayTrack(p.i, f, await trace(t, f.id), sn(f.serial)), flt: k }); } catch (e) { /* left out */ } if (me !== turn) return; }
-    if (tracks.length) mountReplay($('replay'), tracks, clock, { flights: vs.map(v => ({ name: `${v.type || 'Flight'} · ${(v.positions[0] || {}).pilot || ''}` })) });
+    const tracks = [], miss = vs.map(() => []);
+    for (const { k, p, f } of ac) if (f.trace) { try { tracks.push({ ...replayTrack(p.i, f, await trace(t, f.id), sn(f.serial)), flt: k }); } catch (e) { miss[k].push(`#${p.i + 1} ${p.pilot || ''}`); } if (me !== turn) return; } else miss[k].push(`#${p.i + 1} ${p.pilot || ''}`);
+    if (tracks.length) mountReplay($('replay'), tracks, clock, { flights: vs.map((v, k) => ({ none: miss[k].join(', '), name: `${v.type || 'Flight'} · ${(v.positions[0] || {}).pilot || ''}` })) });
     else if (some) $('replay').innerHTML = '<div class="empty">The replay could not be loaded. Open the link again.</div>';
   }
   async function show() {

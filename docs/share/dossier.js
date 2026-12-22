@@ -270,7 +270,7 @@
   // v1.1.2: Near miss, indication only: two aircraft in the air closer than 500 ft that pass each other faster than 100 kt
   // (in formation the relative speed is low). tracks: [{ p: [{ A: seconds, lat, lon, alt, air, ok }] }]; about 1 sample a second, so
   // the place between two samples is worked out. Returns [{ a, b, A, ft, kt, lat, lon }], one for each pass.
-  const NEAR = { ft: 500, kt: 100, again: 30, gap: 3 };
+  const NEAR = { ft: 500, kt: 100, again: 30, gap: 1.6 };
   function nearMisses(tracks) {
     const out = [], M = 364567, at = (p, i, A) => { const u = p[i], v = p[i + 1], f = (A - u.A) / (v.A - u.A), k = Math.cos(u.lat * Math.PI / 180); return { x: (u.lon + (v.lon - u.lon) * f) * M * k, y: (u.lat + (v.lat - u.lat) * f) * M, z: u.alt + (v.alt - u.alt) * f }; };
     const good = (u, v) => u.air && v.air && u.ok && v.ok && v.A > u.A && v.A - u.A <= NEAR.gap && [u, v].every(s => Number.isFinite(s.alt) && Number.isFinite(s.lat) && Number.isFinite(s.lon));
@@ -322,11 +322,12 @@
     const stateOf = f => f.voided_by ? 'voided' : f.lost ? 'wo' : f.sum && f.sum.ga ? 'ground' : f.sum && f.sum.air ? 'air' : 'normal';
     const positions = g.serials.map((serial, i) => {
       const m = d.members.find(x => x.serial === serial) || null;
-      // v1.1.2: also the aircraft this pilot left on the ground before he stepped to the spare
-      const fl = own.filter(f => f.serial === serial || (m && f.pilot_id === m.pilotId && !g.serials.includes(f.serial)));
+      // v1.1.2: the reports of the pilot of this position, also with the aircraft he left on the ground before the spare;
+      // and the reports of its aircraft by a pilot who is in no position any more
+      const fl = own.filter(f => (m && f.pilot_id === m.pilotId) || (f.serial === serial && !d.members.some(x => x.pilotId === f.pilot_id)));
       const seen = new Set(), maint = [];
       for (const x of d.maint) {
-        if (!(x.serial === serial || fl.some(f => f.serial === x.serial)) || x.kind === 'wait') continue;
+        if (!(x.flightId && own.some(f => f.id === x.flightId) ? fl.some(f => f.id === x.flightId) : x.serial === serial) || x.kind === 'wait') continue;
         const reason = plainReason(x.reason), k = reason + x.start;
         if (!seen.has(k)) { seen.add(k); maint.push({ reason, start: x.start, until: x.until, active: Date.parse(x.until) > nowMs, log: /^Write-up/.test(reason) }); }
       }
