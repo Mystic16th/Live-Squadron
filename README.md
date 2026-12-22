@@ -4,7 +4,7 @@
 
 Every flight is recorded by itself, and every aircraft remembers what happened to it.
 A hard landing puts the jet in maintenance, an over-G grounds it for an inspection,
-a write-up waits for the next pilot in his cockpit, and a lost aircraft is never replaced.
+a write-up waits for the next pilot, and a lost aircraft is never replaced.
 
 Until now, a Falcon BMS flight ended when you left the 3D world: nothing stayed with the aircraft
 and nothing stayed with the squadron. Live Σquadron gives the aircraft, the pilots and the squadron
@@ -35,6 +35,7 @@ choose **More info → Run anyway**.
 ## What it does
 
 - **Automatic recorder**: runs next to BMS and records every F-16 flight by itself. Nothing to press in flight.
+  A soft chime tells you that the recording started.
 - **Flight events** measured from the aircraft, with limits from real procedures: landing rate (normal, firm,
   hard, very hard), over-G, gear and tire speeds, FTIT, brake energy, speed in the 90° taxi turns,
   parking brake, ramp-start checks (FLCS BIT, EPU check), the ejection seat (armed for take-off, safe after landing),
@@ -74,8 +75,11 @@ choose **More info → Run anyway**.
 - **Flight Safety**: the squadron as a whole, without names: findings per 10 sorties, the most frequent ones, where they happen, the landings.
 - **Availability**: aircraft available now, back within 24 hours and 7 days, and near their phase inspection.
 - **Crew chief's note**: before you sign for an aircraft, the facts you should know about it, and the last remark of the pilots before you.
-- **Write-ups in the cockpit**: an open write-up (HUD, TACAN, MFD…) is set as a real fault in your BMS cockpit.
-  An over-G or a hard landing can leave one for the next pilot.
+- **Write-ups**: an open write-up is in the forms of the aircraft until it is repaired. An over-G or a hard landing can leave one for the next pilot.
+- **Faults in the cockpit** (the CO turns it on for the squadron, off at first): the open write-up is a real fault in your BMS cockpit, online too,
+  and rarely something fails by itself in flight. You can still bring the aircraft home, and it never counts against the pilot. The pilots do nothing.
+- **Flight restrictions**: an aircraft with a write-up from an over-G flies with max 6.5 G; from a hard landing, it lands with 360 fpm or less and no touch-and-go.
+  You see it in the forms before you sign. Not kept: a finding and 2 days of maintenance.
 - **Aircraft forms**: before every flight the pilot reviews his aircraft and signs for it.
 - **Maintenance stagger**: Maintenance Control assigns the aircraft that keep the phase inspections of the fleet
   spread out. Flight leaders and the CO/XO can ask for given S/Ns, but the Chief of Maintenance does not always agree.
@@ -145,8 +149,11 @@ The **User Manual (PDF)** explains every page step by step.
 
 - **Tail art** is cut from the skins installed on the CO's PC; nothing from BMS is shipped
   with the program. Tail art: Falcon BMS and its skin authors.
-- **S/N on the 3D tails** is the only option that writes into your BMS folder. A full copy of the original texture is kept in
-  `%LOCALAPPDATA%\Live_Squadron\tail3d` until it is back in place (after the flight, at exit, or at the next start).
+- **What is written into your BMS folder**: nothing, unless one of these two options is on. The original comes back after the flight, at exit, or at the next start.
+  - *S/N on the 3D tails* (your own setting): the numbers in the squadron's skin. A full copy of the original is kept in `%LOCALAPPDATA%\Live_Squadron\tail3d`.
+  - *Faults in the cockpit* (the CO's setting): two lines in `Falcon BMS User.cfg`. The program also types one short command in the BMS chat by itself.
+- **Faults in the cockpit with a dedicated server**: add `set g_bActivateDebugStuff 1` once to the `Falcon BMS User.cfg` of the server and restart BMS there.
+  It also opens the other debug commands of BMS to the players of that server. With a pilot as host there is nothing to do.
 - **Another squadron?** *Join or create* is always in the menu; the PC signs out of the
   current squadron first (your flights stay in My flights).
 - **No internet during a flight?** Nothing is lost. The flight is recorded on your PC

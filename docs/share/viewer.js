@@ -31,7 +31,7 @@
     wo: ['W/O', 'bad', 'Written off.'], voided: ['W/O VOIDED', 'ok', 'The W/O does not count; the aircraft stays in the fleet.'],
   };
   const fuelCol = lb => lb < 600 ? 'var(--bad)' : lb < 800 ? 'var(--orange)' : lb < 1000 ? 'var(--amber)' : 'var(--text)';
-  const AC_ONLY = ['epu_air', 'flameout', 'airstart', 'abort']; // v0.9: aircraft history, not the pilot's record
+  const AC_ONLY = ['epu_air', 'flameout', 'airstart', 'abort', 'fault']; // v0.9: aircraft history, not the pilot's record
   // ---------------- tooltips ----------------
   function tooltips(t) {
     let timer = 0, cur = null;

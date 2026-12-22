@@ -513,7 +513,7 @@
     return out;
   }
   // the measure that explains an event ('' = keep the one on the screen)
-  const MEASURE = { overg: 'g', landing: 'vs', parkbrake_landing: 'kias', fuel: 'fuel', fuelout: 'fuel', takeoff: 'kias', taxi: 'kias', ride: 'kias', brakes: 'kias', parkbrake: 'kias', gearspeed: 'kias', tirespeed: 'kias', abort: 'kias',
+  const MEASURE = { overg: 'g', limit_g: 'g', limit_l: 'vs', landing: 'vs', parkbrake_landing: 'kias', fuel: 'fuel', fuelout: 'fuel', takeoff: 'kias', taxi: 'kias', ride: 'kias', brakes: 'kias', parkbrake: 'kias', gearspeed: 'kias', tirespeed: 'kias', abort: 'kias',
     groundhit: 'kias', crash: 'vs', eject: 'vs', combat: 'vs', tail: 'aoa', ftit: 'rpm', epu_air: 'rpm', flameout: 'rpm', airstart: 'rpm', shutdown: 'rpm', shutdown_avionics: 'rpm', engine_on: 'rpm', seat: 'rpm', preflight: 'rpm' };
   const eventMeasure = kind => MEASURE[kind] || '';
 
@@ -627,8 +627,8 @@
 
   // ---------- v1.1.0: Flight Safety: the squadron as a whole, never a pilot ----------
   const PLACE = { preflight: 'ground', taxi: 'ground', parkbrake: 'ground', shutdown: 'ground', shutdown_avionics: 'ground', engine_on: 'ground', seat: 'ground', groundhit: 'ground',
-    takeoff: 'air', abort: 'air', overg: 'air', gearspeed: 'air', ftit: 'air', fuelout: 'air', flameout: 'air', airstart: 'air', epu_air: 'air', endair: 'air', eject: 'air', crash: 'air', combat: 'air', other: 'air', recorder: 'air',
-    landing: 'landing', tail: 'landing', brakes: 'landing', ride: 'landing', tirespeed: 'landing', parkbrake_landing: 'landing', fuel: 'landing' };
+    takeoff: 'air', abort: 'air', overg: 'air', gearspeed: 'air', ftit: 'air', fuelout: 'air', flameout: 'air', airstart: 'air', epu_air: 'air', fault: 'air', endair: 'air', eject: 'air', crash: 'air', combat: 'air', other: 'air', recorder: 'air',
+    landing: 'landing', limit_g: 'air', limit_l: 'landing', tail: 'landing', brakes: 'landing', ride: 'landing', tirespeed: 'landing', parkbrake_landing: 'landing', fuel: 'landing' };
   function safety(flights, days, nowMs) {
     const all = (Array.isArray(flights) ? flights : []).filter(Boolean), at = f => Date.parse(f.started), since = days ? nowMs - days * 864e5 : -Infinity;
     const list = all.filter(f => at(f) >= since), sortie = f => Number(f.airborne_sec) > 0;
