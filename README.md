@@ -117,6 +117,8 @@ choose **More info → Run anyway**.
   10 presets, his own colours, or colours suggested by the squadron patch.
 - **Squadrons list**: every registered squadron, public or private. Public squadrons show their fleet status,
   numbers, tail art and Safety Ranking.
+- **More than one BMS**: with more than one Falcon BMS on your PC, the program asks once which one you fly and then follows you.
+  The squadron is the same with all of them.
 - **Another PC**: sign in on a laptop or a second PC with your personal code, with no time limit (up to 3 PCs).
 - **Spare aircraft**: after a ground abort, *Step to the spare* gives you another aircraft in the same flight and position.
 - **Every aircraft signed for gets a flight report**: Squadron Flights shows NO FLIGHT REPORT, GROUND ABORT and AIR ABORT.
